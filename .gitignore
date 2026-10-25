@@ -1,0 +1,16 @@
+# Archivos binarios compilados
+*.class
+bin/
+target/
+
+# Configuraciones de IDEs
+.settings/
+.project
+.classpath
+.idea/
+*.iml
+.vscode/
+
+# Archivos del sistema
+Thumbs.db
+.DS_Store
