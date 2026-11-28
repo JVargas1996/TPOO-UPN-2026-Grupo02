@@ -1,0 +1,209 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam classFontStyle bold
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+package "modelo" {
+    interface Reportable {
+        + generarReporte(): String
+    }
+
+    abstract class Persona {
+        # nombre: String
+        + Persona(nombre: String)
+        + getNombre(): String
+        + {abstract} obtenerRol(): String
+    }
+
+    class Configuracion <<final>> {
+        + {static} {final} IGV: double = 0.18
+        + {static} {final} STOCK_MINIMO: int = 5
+    }
+
+    class Afiliado {
+        - dni: String
+        - telefono: String
+        - porcentajeDescuento: double
+        + Afiliado(dni: String, nombre: String, telefono: String, desc: double)
+        + calcularDescuento(subtotal: double): double
+        + obtenerRol(): String
+    }
+
+    class Mesero {
+        - codigo: String
+        - turno: String
+        + Mesero(codigo: String, nombre: String, turno: String)
+        + obtenerRol(): String
+    }
+
+    class Categoria {
+        - codigo: String
+        - nombre: String
+        - descripcion: String
+        + Categoria(codigo: String, nombre: String, descripcion: String)
+    }
+
+    class Proveedor {
+        - ruc: String
+        - razonSocial: String
+        - telefono: String
+        + Proveedor(ruc: String, razonSocial: String, telefono: String)
+    }
+
+    class Producto {
+        - codigo: String
+        - nombre: String
+        - precio: double
+        - stock: int
+        - disponible: boolean
+        - categoria: Categoria
+        - proveedor: Proveedor
+        + hayStock(cantidad: int): boolean
+        + tieneStockBajo(): boolean
+        + descontarStock(cantidad: int): void
+        + reponerStock(cantidad: int): void
+        + darDeBaja(): void
+    }
+
+    class Mesa {
+        - numero: int
+        - capacidad: int
+        - estado: String
+        + estaLibre(): boolean
+        + ocupar(): void
+        + liberar(): void
+    }
+
+    class MetodoPago {
+        - codigo: String
+        - nombre: String
+        - activo: boolean
+    }
+
+    class DetallePedido {
+        - producto: Producto
+        - cantidad: int
+        - precioUnitario: double
+        + calcularSubtotal(): double
+    }
+
+    class Pedido {
+        - codigo: String
+        - fechaHora: LocalDateTime
+        - estado: String
+        - mesa: Mesa
+        - mesero: Mesero
+        - afiliado: Afiliado
+        - detalles: ArrayList<DetallePedido>
+        + agregarDetalle(producto: Producto, cantidad: int): void
+        + agregarDetalle(producto: Producto): void
+        + eliminarDetalle(codigoProducto: String): boolean
+        + calcularSubtotal(): double
+        + calcularDescuento(): double
+        + calcularTotal(): double
+        + cancelar(): void
+        + marcarComoPagado(): void
+        + generarReporte(): String
+    }
+
+    class Comprobante {
+        - numero: String
+        - tipo: String
+        - fechaEmision: LocalDateTime
+        - pedido: Pedido
+        - metodoPago: MetodoPago
+        - subtotal: double
+        - descuento: double
+        - igv: double
+        - total: double
+        - {static} contadorComprobantes: int
+        + {static} getContadorComprobantes(): int
+        + generarTextoComprobante(): String
+        + generarReporte(): String
+    }
+
+    Persona <|-- Afiliado
+    Persona <|-- Mesero
+    Pedido ..|> Reportable
+    Comprobante ..|> Reportable
+
+    Producto "0..*" --> "1" Categoria
+    Producto "0..*" --> "0..1" Proveedor
+    Pedido "0..*" --> "1" Mesa
+    Pedido "0..*" --> "1" Mesero
+    Pedido "0..*" --> "0..1" Afiliado
+    Pedido "1" *-- "1..*" DetallePedido
+    DetallePedido "0..*" --> "1" Producto
+    Comprobante "0..1" --> "1" Pedido
+    Comprobante "0..*" --> "1" MetodoPago
+    Producto ..> Configuracion : usa
+    Comprobante ..> Configuracion : usa
+}
+
+package "gestor" {
+    class SistemaPolleria {
+        - categorias: List<Categoria>
+        - proveedores: List<Proveedor>
+        - productos: List<Producto>
+        - mesas: List<Mesa>
+        - meseros: List<Mesero>
+        - afiliados: List<Afiliado>
+        - metodosPago: List<MetodoPago>
+        - pedidos: List<Pedido>
+        - comprobantes: List<Comprobante>
+        + generarNumeroMesa(): int
+        + generarCodigoPedido(): String
+        + registrarProducto(p: Producto): boolean
+        + registrarMesa(m: Mesa): boolean
+        + registrarAfiliado(a: Afiliado): boolean
+        + registrarPedido(p: Pedido): boolean
+        + registrarComprobante(c: Comprobante): boolean
+        + listarPersonas(): List<Persona>
+    }
+
+    class EstiloPolleria {
+        + {static} {final} ROJO_FUEGO: Color
+        + {static} {final} NARANJA: Color
+        + {static} {final} CREMA: Color
+        + {static} aplicar(): void
+        + {static} estilizarBoton(b: JButton): void
+    }
+}
+
+package "vista" {
+    class VentanaPrincipal {
+        - sistema: SistemaPolleria
+        + {static} main(args: String[]): void
+    }
+    class FormularioProductos {
+        - sistema: SistemaPolleria
+    }
+    class FormularioMesas {
+        - sistema: SistemaPolleria
+    }
+    class FormularioAfiliados {
+        - sistema: SistemaPolleria
+    }
+    class FormularioPedidos {
+        - sistema: SistemaPolleria
+    }
+    class FormularioComprobantes {
+        - sistema: SistemaPolleria
+    }
+
+    VentanaPrincipal *-- SistemaPolleria
+    VentanaPrincipal ..> FormularioProductos : abre
+    VentanaPrincipal ..> FormularioMesas : abre
+    VentanaPrincipal ..> FormularioAfiliados : abre
+    VentanaPrincipal ..> FormularioPedidos : abre
+    VentanaPrincipal ..> FormularioComprobantes : abre
+    FormularioProductos --> SistemaPolleria
+    FormularioMesas --> SistemaPolleria
+    FormularioAfiliados --> SistemaPolleria
+    FormularioPedidos --> SistemaPolleria
+    FormularioComprobantes --> SistemaPolleria
+}
+@enduml
