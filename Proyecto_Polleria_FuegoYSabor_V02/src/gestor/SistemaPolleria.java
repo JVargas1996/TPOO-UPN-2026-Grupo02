@@ -2,7 +2,6 @@ package gestor;
 
 import java.util.ArrayList;
 import java.util.List;
-import modelo.*;
 
 import modelo.Afiliado;
 import modelo.Categoria;
@@ -11,8 +10,18 @@ import modelo.Mesa;
 import modelo.Mesero;
 import modelo.MetodoPago;
 import modelo.Pedido;
+import modelo.Persona;
 import modelo.Producto;
 import modelo.Proveedor;
+import mysql.AfiliadoDAO;
+import mysql.CategoriaDAO;
+import mysql.ComprobanteDAO;
+import mysql.MesaDAO;
+import mysql.MeseroDAO;
+import mysql.MetodoPagoDAO;
+import mysql.PedidoDAO;
+import mysql.ProductoDAO;
+import mysql.ProveedorDAO;
 
 public class SistemaPolleria {
     private final List<Categoria> categorias = new ArrayList<>();
@@ -25,53 +34,77 @@ public class SistemaPolleria {
     private final List<Pedido> pedidos = new ArrayList<>();
     private final List<Comprobante> comprobantes = new ArrayList<>();
 
+    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
+    private final ProveedorDAO proveedorDAO = new ProveedorDAO();
+    private final ProductoDAO productoDAO = new ProductoDAO();
+    private final MesaDAO mesaDAO = new MesaDAO();
+    private final MeseroDAO meseroDAO = new MeseroDAO();
+    private final AfiliadoDAO afiliadoDAO = new AfiliadoDAO();
+    private final MetodoPagoDAO metodoPagoDAO = new MetodoPagoDAO();
+    private final PedidoDAO pedidoDAO = new PedidoDAO();
+    private final ComprobanteDAO comprobanteDAO = new ComprobanteDAO();
+
     public SistemaPolleria() {
-        cargarDatosIniciales();
+        categorias.addAll(categoriaDAO.listar());
+        if (categorias.isEmpty()) {
+            cargarDatosIniciales();   // primera ejecución: siembra la BD
+        } else {
+            // Orden importa: primero lo que no depende de nada, luego lo dependiente
+            proveedores.addAll(proveedorDAO.listar());
+            productos.addAll(productoDAO.listar(categorias, proveedores));
+            mesas.addAll(mesaDAO.listar());
+            meseros.addAll(meseroDAO.listar());
+            afiliados.addAll(afiliadoDAO.listar());
+            metodosPago.addAll(metodoPagoDAO.listar());
+            pedidos.addAll(pedidoDAO.listar(mesas, meseros, afiliados, productos));
+            comprobantes.addAll(comprobanteDAO.listar(pedidos, metodosPago));
+        }
     }
 
     private void cargarDatosIniciales() {
         Categoria c1 = new Categoria("C01", "Pollos", "Pollos a la brasa y combos");
         Categoria c2 = new Categoria("C02", "Bebidas", "Gaseosas y chicha morada");
         Categoria c3 = new Categoria("C03", "Guarniciones", "Papas, ensaladas y cremas");
-        categorias.add(c1);
-        categorias.add(c2);
-        categorias.add(c3);
+        for (Categoria c : new Categoria[] { c1, c2, c3 }) { categoriaDAO.insertar(c); categorias.add(c); }
 
         Proveedor pr1 = new Proveedor("20123456789", "Avícola San Fernando S.A.", "987654321");
         Proveedor pr2 = new Proveedor("20987654321", "Distribuidora Bebidas Perú", "912345678");
-        proveedores.add(pr1);
-        proveedores.add(pr2);
+        for (Proveedor p : new Proveedor[] { pr1, pr2 }) { proveedorDAO.insertar(p); proveedores.add(p); }
 
-        productos.add(new Producto("P01", "1/4 Pollo a la Brasa", 22.00, 30, c1, pr1));
-        productos.add(new Producto("P02", "1/2 Pollo a la Brasa", 40.00, 20, c1, pr1));
-        productos.add(new Producto("P03", "Pollo Entero Familiar", 75.00, 15, c1, pr1));
-        productos.add(new Producto("P04", "Chicha Morada 1L", 14.00, 25, c2, pr2));
-        productos.add(new Producto("P05", "Porción de Papas Fritas", 12.00, 18, c3, pr1));
+        Producto[] prods = {
+            new Producto("P01", "1/4 Pollo a la Brasa", 22.00, 30, c1, pr1),
+            new Producto("P02", "1/2 Pollo a la Brasa", 40.00, 20, c1, pr1),
+            new Producto("P03", "Pollo Entero Familiar", 75.00, 15, c1, pr1),
+            new Producto("P04", "Chicha Morada 1L", 14.00, 25, c2, pr2),
+            new Producto("P05", "Porción de Papas Fritas", 12.00, 18, c3, pr1)
+        };
+        for (Producto p : prods) { productoDAO.insertar(p); productos.add(p); }
 
-        for (int i = 1; i <= 5; i++) {
-            mesas.add(new Mesa(i, 4));
-        }
+        for (int i = 1; i <= 5; i++) { Mesa m = new Mesa(i, 4); mesaDAO.insertar(m); mesas.add(m); }
 
-        meseros.add(new Mesero("M01", "Luis Zapata", "Mañana"));
-        meseros.add(new Mesero("M02", "Victor Ramos", "Noche"));
+        Mesero[] ms = { new Mesero("M01", "Luis Zapata", "Mañana"), new Mesero("M02", "Victor Ramos", "Noche") };
+        for (Mesero m : ms) { meseroDAO.insertar(m); meseros.add(m); }
 
-        afiliados.add(new Afiliado("12345678", "Geronimo Carhuapoma", "999888777", 10.0));
-        afiliados.add(new Afiliado("87654321", "Ana García", "988777666", 10.0));
+        Afiliado[] afs = {
+            new Afiliado("12345678", "Geronimo Carhuapoma", "999888777", 10.0),
+            new Afiliado("87654321", "Ana García", "988777666", 10.0)
+        };
+        for (Afiliado a : afs) { afiliadoDAO.insertar(a); afiliados.add(a); }
 
-        metodosPago.add(new MetodoPago("MP01", "Efectivo"));
-        metodosPago.add(new MetodoPago("MP02", "Yape"));
-        metodosPago.add(new MetodoPago("MP03", "Plin"));
-        metodosPago.add(new MetodoPago("MP04", "Tarjeta"));
+        MetodoPago[] mps = {
+            new MetodoPago("MP01", "Efectivo"), new MetodoPago("MP02", "Yape"),
+            new MetodoPago("MP03", "Plin"), new MetodoPago("MP04", "Tarjeta")
+        };
+        for (MetodoPago mp : mps) { metodoPagoDAO.insertar(mp); metodosPago.add(mp); }
     }
-    
+
+    // --- GENERADORES ---
     public int generarNumeroMesa() {
         int max = 0;
-        for (Mesa m : mesas) {
-            max = Math.max(max, m.getNumero());
-        }
+        for (Mesa m : mesas) max = Math.max(max, m.getNumero());
         return max + 1;
     }
-    
+
     public String generarCodigoPedido() {
         int max = 0;
         for (Pedido p : pedidos) {
@@ -85,6 +118,7 @@ public class SistemaPolleria {
     // --- PRODUCTOS ---
     public boolean registrarProducto(Producto p) {
         if (buscarProducto(p.getCodigo()) != null) return false;
+        productoDAO.insertar(p);
         productos.add(p);
         return true;
     }
@@ -97,6 +131,9 @@ public class SistemaPolleria {
     }
 
     public List<Producto> listarProductos() { return new ArrayList<>(productos); }
+
+    // Para cambios hechos directamente sobre el objeto (ej. dar de baja)
+    public void guardarProducto(Producto p) { productoDAO.actualizar(p); }
 
     // --- CATEGORÍAS ---
     public Categoria buscarCategoria(String codigo) {
@@ -111,6 +148,7 @@ public class SistemaPolleria {
     // --- MESAS ---
     public boolean registrarMesa(Mesa m) {
         if (buscarMesa(m.getNumero()) != null) return false;
+        mesaDAO.insertar(m);
         mesas.add(m);
         return true;
     }
@@ -137,6 +175,7 @@ public class SistemaPolleria {
     // --- AFILIADOS ---
     public boolean registrarAfiliado(Afiliado a) {
         if (buscarAfiliado(a.getDni()) != null) return false;
+        afiliadoDAO.insertar(a);
         afiliados.add(a);
         return true;
     }
@@ -153,6 +192,7 @@ public class SistemaPolleria {
     // --- MÉTODOS DE PAGO ---
     public boolean registrarMetodoPago(MetodoPago mp) {
         if (buscarMetodoPago(mp.getCodigo()) != null) return false;
+        metodoPagoDAO.insertar(mp);
         metodosPago.add(mp);
         return true;
     }
@@ -169,9 +209,13 @@ public class SistemaPolleria {
     // --- PEDIDOS ---
     public boolean registrarPedido(Pedido p) {
         if (buscarPedido(p.getCodigo()) != null) return false;
+        pedidoDAO.guardar(p, productos);
         pedidos.add(p);
         return true;
     }
+
+    // Llamar después de agregarDetalle / eliminarDetalle / cancelar
+    public void guardarPedido(Pedido p) { pedidoDAO.guardar(p, productos); }
 
     public Pedido buscarPedido(String codigo) {
         for (Pedido p : pedidos) {
@@ -184,13 +228,15 @@ public class SistemaPolleria {
 
     // --- COMPROBANTES ---
     public boolean registrarComprobante(Comprobante c) {
+        pedidoDAO.guardar(c.getPedido(), productos);   // pedido PAGADO + mesa LIBRE
+        comprobanteDAO.insertar(c);
         comprobantes.add(c);
         return true;
     }
 
     public List<Comprobante> listarComprobantes() { return new ArrayList<>(comprobantes); }
 
- // --- POLIMORFISMO (Persona: Meseros y Afiliados) ---
+    // --- POLIMORFISMO (Persona: Meseros y Afiliados) ---
     public List<Persona> listarPersonas() {
         List<Persona> personas = new ArrayList<>();
         personas.addAll(meseros);

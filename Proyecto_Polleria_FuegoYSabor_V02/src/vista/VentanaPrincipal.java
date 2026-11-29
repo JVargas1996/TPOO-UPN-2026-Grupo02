@@ -4,20 +4,16 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.*;
 
+import gestor.EstiloPolleria;
 import gestor.EstiloPolleria.PanelConFondo;
 import gestor.SistemaPolleria;
 
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-
-import gestor.EstiloPolleria;
-
 public class VentanaPrincipal extends JFrame {
     private final SistemaPolleria sistema = new SistemaPolleria();
-    
-    
 
     public VentanaPrincipal() {
         setTitle("Sistema Integral - Pollería Fuego y Sabor");
@@ -25,8 +21,8 @@ public class VentanaPrincipal extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        PanelConFondo fondo = new PanelConFondo("/img/PolleriaBackground.jpg"); 
-        setContentPane(fondo); 
+        PanelConFondo fondo = new PanelConFondo("/img/PolleriaBackground.jpg");
+        setContentPane(fondo);
 
         JLabel titulo = new JLabel("POLLERÍA FUEGO Y SABOR", SwingConstants.CENTER);
         titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
@@ -74,9 +70,20 @@ public class VentanaPrincipal extends JFrame {
         setVisible(false);
         formulario.setVisible(true);
     }
-    
+
     public static void main(String[] args) {
-        EstiloPolleria.aplicar(); // <-- antes de crear cualquier ventana
-        SwingUtilities.invokeLater(() -> new VentanaPrincipal().setVisible(true));
+        EstiloPolleria.aplicar(); // antes de crear cualquier ventana
+        SwingUtilities.invokeLater(() -> {
+            try {
+                new VentanaPrincipal().setVisible(true);
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(null,
+                        "No se pudo conectar a la base de datos.\n"
+                        + "Verifique que MySQL esté encendido y las credenciales.\n\n"
+                        + ex.getMessage(),
+                        "Error de conexión", JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
+            }
+        });
     }
 }

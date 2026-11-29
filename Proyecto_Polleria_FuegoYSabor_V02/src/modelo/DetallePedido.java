@@ -34,4 +34,13 @@ public class DetallePedido {
         return String.format("%dx %s (S/ %.2f c/u) = S/ %.2f",
                 cantidad, producto.getNombre(), precioUnitario, calcularSubtotal());
     }
+    
+    public DetallePedido(Producto producto, int cantidad, double precioUnitario) {
+        if (producto == null) {
+            throw new IllegalArgumentException("El producto no puede ser nulo.");
+        }
+        this.producto = producto;
+        setCantidad(cantidad);
+        this.precioUnitario = precioUnitario;
+    }
 }

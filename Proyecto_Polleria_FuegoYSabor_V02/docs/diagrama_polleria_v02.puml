@@ -87,6 +87,8 @@ package "modelo" {
         - producto: Producto
         - cantidad: int
         - precioUnitario: double
+        + DetallePedido(producto: Producto, cantidad: int)
+        + DetallePedido(producto: Producto, cantidad: int, precioUnitario: double)
         + calcularSubtotal(): double
     }
 
@@ -98,6 +100,8 @@ package "modelo" {
         - mesero: Mesero
         - afiliado: Afiliado
         - detalles: ArrayList<DetallePedido>
+        + {static} restaurar(codigo: String, fecha: LocalDateTime, estado: String, mesa: Mesa, mesero: Mesero, af: Afiliado): Pedido
+        + restaurarDetalle(producto: Producto, cantidad: int, precioUnitario: double): void
         + agregarDetalle(producto: Producto, cantidad: int): void
         + agregarDetalle(producto: Producto): void
         + eliminarDetalle(codigoProducto: String): boolean
@@ -120,6 +124,7 @@ package "modelo" {
         - igv: double
         - total: double
         - {static} contadorComprobantes: int
+        + {static} restaurar(...): Comprobante
         + {static} getContadorComprobantes(): int
         + generarTextoComprobante(): String
         + generarReporte(): String
@@ -143,6 +148,63 @@ package "modelo" {
     Comprobante ..> Configuracion : usa
 }
 
+package "mysql" {
+    class ConexionMYSQL {
+        - {static} {final} URL: String
+        - {static} {final} USUARIO: String
+        - {static} {final} CLAVE: String
+        + {static} obtener(): Connection
+    }
+
+    class CategoriaDAO {
+        + listar(): List<Categoria>
+        + insertar(c: Categoria): void
+    }
+    class ProveedorDAO {
+        + listar(): List<Proveedor>
+        + insertar(p: Proveedor): void
+    }
+    class ProductoDAO {
+        + listar(cats: List<Categoria>, provs: List<Proveedor>): List<Producto>
+        + insertar(p: Producto): void
+        + actualizar(p: Producto): void
+    }
+    class MesaDAO {
+        + listar(): List<Mesa>
+        + insertar(m: Mesa): void
+    }
+    class MeseroDAO {
+        + listar(): List<Mesero>
+        + insertar(m: Mesero): void
+    }
+    class AfiliadoDAO {
+        + listar(): List<Afiliado>
+        + insertar(a: Afiliado): void
+    }
+    class MetodoPagoDAO {
+        + listar(): List<MetodoPago>
+        + insertar(mp: MetodoPago): void
+    }
+    class PedidoDAO {
+        + guardar(p: Pedido, prods: List<Producto>): void
+        + listar(mesas, meseros, afs, prods): List<Pedido>
+    }
+    class ComprobanteDAO {
+        + insertar(c: Comprobante): void
+        + listar(peds: List<Pedido>, mps: List<MetodoPago>): List<Comprobante>
+    }
+
+    CategoriaDAO ..> ConexionMYSQL
+    ProveedorDAO ..> ConexionMYSQL
+    ProductoDAO ..> ConexionMYSQL
+    MesaDAO ..> ConexionMYSQL
+    MeseroDAO ..> ConexionMYSQL
+    AfiliadoDAO ..> ConexionMYSQL
+    MetodoPagoDAO ..> ConexionMYSQL
+    PedidoDAO ..> ConexionMYSQL
+    ComprobanteDAO ..> ConexionMYSQL
+}
+
 package "gestor" {
     class SistemaPolleria {
         - categorias: List<Categoria>
@@ -157,9 +219,11 @@ package "gestor" {
         + generarNumeroMesa(): int
         + generarCodigoPedido(): String
         + registrarProducto(p: Producto): boolean
+        + guardarProducto(p: Producto): void
         + registrarMesa(m: Mesa): boolean
         + registrarAfiliado(a: Afiliado): boolean
         + registrarPedido(p: Pedido): boolean
+        + guardarPedido(p: Pedido): void
         + registrarComprobante(c: Comprobante): boolean
         + listarPersonas(): List<Persona>
     }
@@ -171,6 +235,16 @@ package "gestor" {
         + {static} aplicar(): void
         + {static} estilizarBoton(b: JButton): void
     }
+
+    SistemaPolleria *-- CategoriaDAO
+    SistemaPolleria *-- ProveedorDAO
+    SistemaPolleria *-- ProductoDAO
+    SistemaPolleria *-- MesaDAO
+    SistemaPolleria *-- MeseroDAO
+    SistemaPolleria *-- AfiliadoDAO
+    SistemaPolleria *-- MetodoPagoDAO
+    SistemaPolleria *-- PedidoDAO
+    SistemaPolleria *-- ComprobanteDAO
 }
 
 package "vista" {

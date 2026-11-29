@@ -105,6 +105,11 @@ public class FormularioMesas extends JFrame {
             JOptionPane.showMessageDialog(this, "Ingrese un número entero válido para la capacidad.");
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al guardar en la base de datos:\n" + ex.getMessage()
+                    + "\nReinicie el sistema para recargar el estado real.");
+            ex.printStackTrace();
         }
     }
 

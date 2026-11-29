@@ -41,7 +41,8 @@ public class FormularioProductos extends JFrame {
         }
         cmbCategoria.setRenderer(new DefaultListCellRenderer() {
             @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof Categoria) {
                     setText(((Categoria) value).getNombre());
@@ -104,6 +105,13 @@ public class FormularioProductos extends JFrame {
         listar();
     }
 
+    private void errorBD(RuntimeException ex) {
+        JOptionPane.showMessageDialog(this,
+                "Error al guardar en la base de datos:\n" + ex.getMessage()
+                + "\nReinicie el sistema para recargar el estado real.");
+        ex.printStackTrace();
+    }
+
     private void registrar() {
         try {
             String codigo = txtCodigo.getText().trim().toUpperCase();
@@ -149,9 +157,10 @@ public class FormularioProductos extends JFrame {
             JOptionPane.showMessageDialog(this, "Precio y Stock deben ser valores numéricos válidos.");
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (RuntimeException ex) {
+            errorBD(ex);
         }
     }
-    
 
     private void buscar() {
         String codigo = txtCodigo.getText().trim();
@@ -183,14 +192,19 @@ public class FormularioProductos extends JFrame {
     }
 
     private void darDeBaja() {
-        String codigo = txtCodigo.getText().trim();
-        Producto p = sistema.buscarProducto(codigo);
-        if (p == null) {
-            JOptionPane.showMessageDialog(this, "Producto no encontrado.");
-            return;
+        try {
+            String codigo = txtCodigo.getText().trim();
+            Producto p = sistema.buscarProducto(codigo);
+            if (p == null) {
+                JOptionPane.showMessageDialog(this, "Producto no encontrado.");
+                return;
+            }
+            p.darDeBaja();
+            sistema.guardarProducto(p);   // persiste el cambio en MySQL
+            areaResultados.setText("Producto dado de baja:\n" + p);
+        } catch (RuntimeException ex) {
+            errorBD(ex);
         }
-        p.darDeBaja();
-        areaResultados.setText("Producto dado de baja:\n" + p);
     }
 
     private void limpiarCampos() {

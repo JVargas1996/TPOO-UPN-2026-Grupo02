@@ -101,7 +101,6 @@ public class FormularioComprobantes extends JFrame {
     }
 
     private void configurarCombos() {
-        // Métodos de pago: muestra el nombre, guarda el objeto
         for (MetodoPago mp : sistema.listarMetodosPago()) {
             cmbMetodo.addItem(mp);
         }
@@ -117,7 +116,6 @@ public class FormularioComprobantes extends JFrame {
             }
         });
 
-        // Pedidos: muestra "PED-01 - Mesa #3"
         cmbPedido.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
@@ -191,6 +189,11 @@ public class FormularioComprobantes extends JFrame {
             sugerirNumeroComprobante();
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al guardar en la base de datos:\n" + ex.getMessage()
+                    + "\nReinicie el sistema para recargar el estado real.");
+            ex.printStackTrace();
         }
     }
 

@@ -18,7 +18,7 @@
 - `Semana_01_SistemaMatriculaPOO/`: Aplicación de consola orientada a objetos para administración de matrícula universitaria con colecciones dinámicas `ArrayList`.
 - `Semana_02_Encapsulamiento_Abstraccion/`: Implementación de modelos con encapsulamiento riguroso, modificadores de acceso (`private`, `public`), getters/setters y reglas de negocio (`Circulo`, `Persona`).
 - `Proyecto_Final_Avance/`: Planteamiento preliminar del sistema de gestión y control empresarial.
-- `Proyecto_Polleria_FuegoYSabor_V02/`: **Sistema Integral de Gestión y Control de Pedidos — Pollería Fuego y Sabor (V02 - Java 21 + Swing GUI)** estructurado en paquetes `modelo`, `gestor` y `vista`, con diagrama de clases UML actualizado.
+- `Proyecto_Polleria_FuegoYSabor_V02/`: **Sistema Integral de Gestión y Control de Pedidos — Pollería Fuego y Sabor (V02 - Java 21 + Swing GUI + MySQL JDBC)** estructurado en paquetes `modelo`, `mysql` (9 DAOs + `ConexionMYSQL`), `gestor` y `vista`, script `bd_polleria.sql` y diagrama de clases UML actualizado.
 
 ### 📐 Diagrama de Clases UML (V02)
 ![Diagrama de Clases UML V02](Proyecto_Polleria_FuegoYSabor_V02/docs/Diagrama_Clases_UML_Polleria_V02.png)

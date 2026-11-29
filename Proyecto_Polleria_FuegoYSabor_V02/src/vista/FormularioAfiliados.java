@@ -2,14 +2,12 @@ package vista;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.*;
 
 import gestor.SistemaPolleria;
 import modelo.Afiliado;
-import modelo.*;
 
 public class FormularioAfiliados extends JFrame {
     private final SistemaPolleria sistema;
@@ -24,7 +22,7 @@ public class FormularioAfiliados extends JFrame {
         this.sistema = sistema;
 
         setTitle("Clientes Afiliados - Pollería Fuego y Sabor");
-        setSize(720, 520);
+        setSize(720, 540);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -51,7 +49,8 @@ public class FormularioAfiliados extends JFrame {
         JButton btnLimpiar = new JButton("Limpiar");
         JButton btnVolver = new JButton("← Volver al menú");
 
-        JPanel panelBotones = new JPanel(new FlowLayout());
+        JPanel panelBotones = new JPanel(new GridLayout(2, 3, 8, 8));
+        panelBotones.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
         panelBotones.add(btnRegistrar);
         panelBotones.add(btnBuscar);
         panelBotones.add(btnListar);
@@ -68,7 +67,7 @@ public class FormularioAfiliados extends JFrame {
         areaResultados.setWrapStyleWord(true);
         JScrollPane scroll = new JScrollPane(areaResultados);
         scroll.setBorder(BorderFactory.createTitledBorder("Listado de afiliados"));
-        scroll.setPreferredSize(new Dimension(680, 200));
+        scroll.setPreferredSize(new Dimension(680, 190));
 
         add(panelSuperior, BorderLayout.CENTER);
         add(scroll, BorderLayout.SOUTH);
@@ -83,9 +82,8 @@ public class FormularioAfiliados extends JFrame {
             txtDescuento.setText("10.0");
             areaResultados.setText("");
         });
-
         btnVolver.addActionListener(e -> dispose());
-        
+
         listar();
     }
 
@@ -109,6 +107,11 @@ public class FormularioAfiliados extends JFrame {
             JOptionPane.showMessageDialog(this, "El descuento debe ser un número válido.");
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al guardar en la base de datos:\n" + ex.getMessage()
+                    + "\nReinicie el sistema para recargar el estado real.");
+            ex.printStackTrace();
         }
     }
 

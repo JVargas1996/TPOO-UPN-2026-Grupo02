@@ -3,7 +3,7 @@ package modelo;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public class Comprobante implements Reportable{
+public class Comprobante implements Reportable {
     private String numero;
     private String tipo;
     private LocalDateTime fechaEmision;
@@ -13,9 +13,10 @@ public class Comprobante implements Reportable{
     private double descuento;
     private double igv;
     private double total;
-    
+
     private static int contadorComprobantes = 0;
 
+    // ===== Constructor normal: emite un comprobante nuevo (el que usa el formulario) =====
     public Comprobante(String numero, String tipo, Pedido pedido, MetodoPago metodoPago) {
         if (numero == null || numero.isBlank()) {
             throw new IllegalArgumentException("El número de comprobante no puede estar vacío.");
@@ -35,7 +36,29 @@ public class Comprobante implements Reportable{
         this.pedido.marcarComoPagado();
         contadorComprobantes++;
     }
-    
+
+    // ===== Constructor de restauración desde BD (no recalcula ni toca pedido/mesa) =====
+    private Comprobante(String numero, String tipo, LocalDateTime fecha, Pedido pedido,
+                        MetodoPago metodoPago, double subtotal, double descuento,
+                        double igv, double total) {
+        this.numero = numero;
+        this.tipo = tipo;
+        this.fechaEmision = fecha;
+        this.pedido = pedido;
+        this.metodoPago = metodoPago;
+        this.subtotal = subtotal;
+        this.descuento = descuento;
+        this.igv = igv;
+        this.total = total;
+        contadorComprobantes++;
+    }
+
+    public static Comprobante restaurar(String numero, String tipo, LocalDateTime fecha,
+                                        Pedido pedido, MetodoPago metodoPago, double subtotal,
+                                        double descuento, double igv, double total) {
+        return new Comprobante(numero, tipo, fecha, pedido, metodoPago, subtotal, descuento, igv, total);
+    }
+
     public static int getContadorComprobantes() {
         return contadorComprobantes;
     }
@@ -46,12 +69,16 @@ public class Comprobante implements Reportable{
         this.total = pedido.calcularTotal();
         this.igv = total - (total / (1.0 + Configuracion.IGV));
     }
-    
+
     public String getNumero() { return numero; }
     public String getTipo() { return tipo; }
     public Pedido getPedido() { return pedido; }
     public MetodoPago getMetodoPago() { return metodoPago; }
     public double getTotal() { return total; }
+    public LocalDateTime getFechaEmision() { return fechaEmision; }
+    public double getSubtotal() { return subtotal; }
+    public double getDescuento() { return descuento; }
+    public double getIgv() { return igv; }
 
     public String generarTextoComprobante() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -85,6 +112,4 @@ public class Comprobante implements Reportable{
     public String generarReporte() {
         return generarTextoComprobante();
     }
-	
-	
 }

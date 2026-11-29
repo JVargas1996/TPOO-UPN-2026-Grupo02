@@ -136,6 +136,13 @@ public class FormularioPedidos extends JFrame {
         if (seleccionar != null) cmbPedido.setSelectedItem(seleccionar);
     }
 
+    private void errorBD(RuntimeException ex) {
+        JOptionPane.showMessageDialog(this,
+                "Error al guardar en la base de datos:\n" + ex.getMessage()
+                + "\nReinicie el sistema para recargar el estado real.");
+        ex.printStackTrace();
+    }
+
     // ===== ACCIONES =====
 
     private void crearPedido() {
@@ -173,6 +180,8 @@ public class FormularioPedidos extends JFrame {
                     + " ahora OCUPADA):\n\n" + nuevo.obtenerComanda());
         } catch (IllegalArgumentException | IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (RuntimeException ex) {
+            errorBD(ex);
         }
     }
 
@@ -196,26 +205,35 @@ public class FormularioPedidos extends JFrame {
             }
 
             pedido.agregarDetalle(prod, cantidad);
+            sistema.guardarPedido(pedido);   // persiste detalle, stock y mesa
             areaResultados.setText("Producto agregado correctamente:\n\n" + pedido.obtenerComanda());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "La cantidad debe ser un número entero.");
         } catch (IllegalArgumentException | IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (RuntimeException ex) {
+            errorBD(ex);
         }
     }
 
     private void quitarProducto() {
-        Pedido pedido = (Pedido) cmbPedido.getSelectedItem();
-        Producto prod = (Producto) cmbProducto.getSelectedItem();
+        try {
+            Pedido pedido = (Pedido) cmbPedido.getSelectedItem();
+            Producto prod = (Producto) cmbProducto.getSelectedItem();
 
-        if (pedido == null || prod == null) {
-            JOptionPane.showMessageDialog(this, "Seleccione un pedido y un producto.");
-            return;
-        }
-        if (pedido.eliminarDetalle(prod.getCodigo())) {
-            areaResultados.setText("Producto retirado y stock repuesto:\n\n" + pedido.obtenerComanda());
-        } else {
-            JOptionPane.showMessageDialog(this, "No se pudo retirar el producto (no está en el pedido o el pedido ya no está pendiente).");
+            if (pedido == null || prod == null) {
+                JOptionPane.showMessageDialog(this, "Seleccione un pedido y un producto.");
+                return;
+            }
+            if (pedido.eliminarDetalle(prod.getCodigo())) {
+                sistema.guardarPedido(pedido);   // persiste el detalle quitado y el stock repuesto
+                areaResultados.setText("Producto retirado y stock repuesto:\n\n" + pedido.obtenerComanda());
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo retirar el producto (no está en el pedido o el pedido ya no está pendiente).");
+            }
+        } catch (RuntimeException ex) {
+            errorBD(ex);
         }
     }
 
@@ -236,11 +254,14 @@ public class FormularioPedidos extends JFrame {
                 return;
             }
             pedido.cancelar();
+            sistema.guardarPedido(pedido);   // persiste estado CANCELADO, stock y mesa libre
             recargarPedidos(pedido);
             areaResultados.setText("Pedido CANCELADO. Stock repuesto y Mesa #"
                     + pedido.getMesa().getNumero() + " liberada.");
         } catch (IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (RuntimeException ex) {
+            errorBD(ex);
         }
     }
 
